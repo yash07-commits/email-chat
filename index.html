@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat System - Login</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 400px;
+            padding: 40px;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        .error {
+            background: #ff4444;
+            color: white;
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .success {
+            background: #00C851;
+            color: white;
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .link {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .link a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        .toggle {
+            text-align: center;
+            margin-top: 15px;
+            cursor: pointer;
+            color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="app">
+        <h2 id="title">Login</h2>
+        
+        <div id="message"></div>
+        
+        <div id="loginForm">
+            <div class="input-group">
+                <label>Username or Email</label>
+                <input type="text" id="loginUsername" placeholder="Enter username or email">
+            </div>
+            <div class="input-group">
+                <label>Password</label>
+                <input type="password" id="loginPassword" placeholder="Enter password">
+            </div>
+            <button onclick="login()">Login</button>
+            <div class="toggle" onclick="showRegister()">Don't have an account? Register here</div>
+        </div>
+
+        <div id="registerForm" style="display:none;">
+            <div class="input-group">
+                <label>Full Name</label>
+                <input type="text" id="regFullName" placeholder="Enter your full name">
+            </div>
+            <div class="input-group">
+                <label>Username</label>
+                <input type="text" id="regUsername" placeholder="Choose a username">
+            </div>
+            <div class="input-group">
+                <label>Email</label>
+                <input type="email" id="regEmail" placeholder="Enter your email">
+            </div>
+            <div class="input-group">
+                <label>Password</label>
+                <input type="password" id="regPassword" placeholder="Choose a password">
+            </div>
+            <div class="input-group">
+                <label>Confirm Password</label>
+                <input type="password" id="regConfirmPassword" placeholder="Confirm password">
+            </div>
+            <button onclick="register()">Register</button>
+            <div class="toggle" onclick="showLogin()">Already have an account? Login here</div>
+        </div>
+    </div>
+
+    <script>
+        // Store users in localStorage (for demo - GitHub Pages)
+        let users = JSON.parse(localStorage.getItem('chat_users') || '[]');
+        let currentUser = localStorage.getItem('current_user');
+
+        function showRegister() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('registerForm').style.display = 'block';
+            document.getElementById('title').innerText = 'Register';
+            document.getElementById('message').innerHTML = '';
+        }
+
+        function showLogin() {
+            document.getElementById('registerForm').style.display = 'none';
+            document.getElementById('loginForm').style.display = 'block';
+            document.getElementById('title').innerText = 'Login';
+            document.getElementById('message').innerHTML = '';
+        }
+
+        function register() {
+            let fullName = document.getElementById('regFullName').value.trim();
+            let username = document.getElementById('regUsername').value.trim();
+            let email = document.getElementById('regEmail').value.trim();
+            let password = document.getElementById('regPassword').value;
+            let confirmPassword = document.getElementById('regConfirmPassword').value;
+
+            if (!fullName || !username || !email || !password) {
+                showMessage('All fields are required!', 'error');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                showMessage('Passwords do not match!', 'error');
+                return;
+            }
+
+            // Check if user exists
+            let userExists = users.find(u => u.username === username || u.email === email);
+            if (userExists) {
+                showMessage('Username or email already exists!', 'error');
+                return;
+            }
+
+            // Add new user
+            users.push({
+                id: Date.now(),
+                username: username,
+                email: email,
+                password: password,
+                fullName: fullName,
+                createdAt: new Date().toISOString()
+            });
+
+            localStorage.setItem('chat_users', JSON.stringify(users));
+            
+            showMessage('Registration successful! Please login.', 'success');
+            
+            setTimeout(() => {
+                showLogin();
+                document.getElementById('regFullName').value = '';
+                document.getElementById('regUsername').value = '';
+                document.getElementById('regEmail').value = '';
+                document.getElementById('regPassword').value = '';
+                document.getElementById('regConfirmPassword').value = '';
+            }, 1500);
+        }
+
+        function login() {
+            let username = document.getElementById('loginUsername').value.trim();
+            let password = document.getElementById('loginPassword').value;
+
+            if (!username || !password) {
+                showMessage('Please enter username/email and password!', 'error');
+                return;
+            }
+
+            let user = users.find(u => (u.username === username || u.email === username) && u.password === password);
+
+            if (user) {
+                currentUser = user.username;
+                localStorage.setItem('current_user', currentUser);
+                window.location.href = 'chat.html';
+            } else {
+                showMessage('Invalid username/email or password!', 'error');
+            }
+        }
+
+        function showMessage(msg, type) {
+            let msgDiv = document.getElementById('message');
+            msgDiv.innerHTML = `<div class="${type}">${msg}</div>`;
+            setTimeout(() => {
+                msgDiv.innerHTML = '';
+            }, 3000);
+        }
+
+        // Check if already logged in
+        if (currentUser && window.location.pathname !== '/chat.html') {
+            window.location.href = 'chat.html';
+        }
+    </script>
+</body>
+</html>
